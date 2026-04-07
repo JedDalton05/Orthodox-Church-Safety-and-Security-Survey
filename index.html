@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orthodox Church Security Site Survey</title>
+<style>
+  :root { --navy:#1a2744; --gold:#b8973a; --gold-light:#f5e9c8; --red:#c0392b; --green:#27ae60; --gray:#6c757d; --border:#dee2e6; --white:#ffffff; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#eef0f5;color:#222;font-size:15px;}
+  .site-header{background:var(--navy);color:var(--white);padding:18px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.3);}
+  .site-header .cross{font-size:28px;color:var(--gold);}
+  .site-header h1{font-size:18px;font-weight:700;line-height:1.2;}
+  .site-header p{font-size:12px;opacity:0.75;}
+  .header-right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .btn{padding:8px 16px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:600;transition:all 0.2s;}
+  .btn-gold{background:var(--gold);color:var(--white);}
+  .btn-gold:hover{background:#9a7d2e;}
+  .btn-outline{background:transparent;color:var(--white);border:1px solid rgba(255,255,255,0.5);}
+  .btn-outline:hover{background:rgba(255,255,255,0.1);}
+  .save-indicator{font-size:11px;color:rgba(255,255,255,0.5);white-space:nowrap;}
+  .save-indicator.saved{color:#7dda9a;}
+  .progress-bar-wrap{background:var(--navy);padding:0 24px 12px;}
+  .progress-label{font-size:11px;color:rgba(255,255,255,0.6);margin-bottom:4px;}
+  .progress-track{background:rgba(255,255,255,0.2);border-radius:10px;height:6px;}
+  .progress-fill{background:var(--gold);height:6px;border-radius:10px;transition:width 0.4s;width:0%;}
+  .nav-tabs{background:var(--white);border-bottom:2px solid var(--border);overflow-x:auto;display:flex;white-space:nowrap;position:sticky;top:80px;z-index:90;}
+  .nav-tab{padding:10px 16px;font-size:12px;font-weight:600;color:var(--gray);cursor:pointer;border-bottom:3px solid transparent;flex-shrink:0;transition:all 0.2s;}
+  .nav-tab:hover{color:var(--navy);}
+  .nav-tab.active{color:var(--navy);border-bottom-color:var(--gold);}
+  .nav-tab .tab-check{color:var(--green);margin-left:4px;}
+  .main{max-width:900px;margin:0 auto;padding:20px 16px 60px;}
+  .info-panel{background:var(--gold-light);border:1px solid var(--gold);border-radius:8px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:#5a4010;}
+  .info-panel strong{display:block;margin-bottom:4px;}
+  .section{display:none;}
+  .section.active{display:block;}
+  .section-title{font-size:20px;font-weight:700;color:var(--navy);margin-bottom:4px;padding-bottom:8px;border-bottom:2px solid var(--gold);}
+  .section-desc{font-size:13px;color:var(--gray);margin-bottom:20px;margin-top:6px;}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:10px;}
+  @media(max-width:600px){.info-grid{grid-template-columns:1fr;}}
+  .form-group label{display:block;font-size:12px;font-weight:600;color:var(--navy);margin-bottom:4px;}
+  .form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-family:inherit;background:var(--white);}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--navy);}
+  .form-group.full{grid-column:1/-1;}
+  .q-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:10px;}
+  .q-card.answered-yes{border-left:4px solid var(--green);}
+  .q-card.answered-no{border-left:4px solid var(--red);}
+  .q-card.answered-na{border-left:4px solid var(--gray);}
+  .q-card.answered-unknown{border-left:4px solid #e67e22;}
+  .q-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .q-text{font-size:14px;font-weight:500;flex:1;line-height:1.5;}
+  .q-num{font-size:11px;font-weight:700;color:var(--gold);margin-right:6px;}
+  .q-controls{display:flex;gap:6px;flex-shrink:0;}
+  .q-btn{padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;background:var(--white);color:var(--gray);}
+  .q-btn:hover{border-color:var(--navy);color:var(--navy);}
+  .q-btn.sel-yes{background:var(--green);color:var(--white);border-color:var(--green);}
+  .q-btn.sel-no{background:var(--red);color:var(--white);border-color:var(--red);}
+  .q-btn.sel-na{background:var(--gray);color:var(--white);border-color:var(--gray);}
+  .q-btn.sel-unknown{background:#e67e22;color:var(--white);border-color:#e67e22;}
+  .q-notes{margin-top:10px;}
+  .q-notes textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;resize:vertical;min-height:60px;background:#fafafa;}
+  .q-notes label{font-size:11px;color:var(--gray);margin-bottom:3px;display:block;}
+  .subsection-header{margin:24px 0 10px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--navy);border-left:3px solid var(--gold);padding-left:10px;}
+  .nav-actions{display:flex;justify-content:space-between;margin-top:24px;gap:10px;}
+  .btn-nav{padding:11px 24px;border-radius:7px;border:none;cursor:pointer;font-size:14px;font-weight:600;}
+  .btn-prev{background:var(--white);color:var(--navy);border:1.5px solid var(--border);}
+  .btn-next{background:var(--navy);color:var(--white);}
+  .score-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-bottom:24px;}
+  .score-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center;}
+  .score-card .sc-num{font-size:32px;font-weight:700;}
+  .score-card .sc-label{font-size:11px;color:var(--gray);margin-top:2px;}
+  .sc-yes .sc-num{color:var(--green);}
+  .sc-no .sc-num{color:var(--red);}
+  .sc-unknown .sc-num{color:#e67e22;}
+  .sc-na .sc-num{color:var(--gray);}
+  .sc-pct .sc-num{color:var(--navy);}
+  .gap-section{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:14px;}
+  .gap-section h3{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:10px;}
+  .gap-item{padding:8px 10px;border-left:3px solid var(--red);background:#fff5f5;border-radius:0 6px 6px 0;margin-bottom:6px;font-size:13px;}
+  .gap-item.gap-unknown{border-left-color:#e67e22;background:#fff8f2;}
+  .gap-item .gap-note{font-size:12px;color:var(--gray);margin-top:3px;font-style:italic;}
+  .no-gaps{color:var(--green);font-size:13px;font-weight:600;}
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a2744;color:#fff;padding:10px 22px;border-radius:8px;font-size:13px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,0.3);opacity:0;pointer-events:none;transition:opacity 0.3s;z-index:999;}
+  #toast.show{opacity:1;}
+  .print-header{display:none;}
+  @media print{
+    .site-header,.nav-tabs,.nav-actions,.progress-bar-wrap,.q-controls,#print-btn,#reset-btn,#export-btn,#import-btn,#import-file,#toast{display:none!important;}
+    body{background:white;font-size:12px;}
+    .main{max-width:100%;padding:0;}
+    .section{display:block!important;page-break-before:always;}
+    .section:first-of-type{page-break-before:avoid;}
+    .q-card{page-break-inside:avoid;border:1px solid #ccc;margin-bottom:6px;}
+    .q-card::after{content:attr(data-answer);font-weight:700;font-size:12px;float:right;}
+    .print-header{display:block!important;text-align:center;margin-bottom:20px;}
+  }
+</style>
+</head>
+<body>
+<div class="site-header">
+  <span class="cross">&#9769;</span>
+  <div><h1>Church Security Site Survey</h1><p>Orthodox Parish Safety &amp; Security Assessment</p></div>
+  <div class="header-right">
+    <span class="save-indicator" id="save-indicator">Not saved yet</span>
+    <button class="btn btn-outline" id="import-btn" onclick="document.getElementById('import-file').click()">Load File</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importSurvey(this)">
+    <button class="btn btn-outline" id="export-btn" onclick="exportSurvey()">Save to File</button>
+    <button class="btn btn-outline" id="reset-btn" onclick="resetSurvey()">Reset</button>
+    <button class="btn btn-gold" id="print-btn" onclick="window.print()">Print / Save PDF</button>
+  </div>
+</div>
+<div id="toast"></div>
+<div class="progress-bar-wrap">
+  <div class="progress-label" id="progress-label">Section 1 of 13 &mdash; Church Profile</div>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+<div class="nav-tabs">
+  <div class="nav-tab active" onclick="goTo(0)">1. Profile</div>
+  <div class="nav-tab" onclick="goTo(1)">2. Perimeter</div>
+  <div class="nav-tab" onclick="goTo(2)">3. Access</div>
+  <div class="nav-tab" onclick="goTo(3)">4. Surveillance</div>
+  <div class="nav-tab" onclick="goTo(4)">5. Security Team</div>
+  <div class="nav-tab" onclick="goTo(5)">6. Active Threat</div>
+  <div class="nav-tab" onclick="goTo(6)">7. Fire Safety</div>
+  <div class="nav-tab" onclick="goTo(7)">8. Medical</div>
+  <div class="nav-tab" onclick="goTo(8)">9. Communication</div>
+  <div class="nav-tab" onclick="goTo(9)">10. Children</div>
+  <div class="nav-tab" onclick="goTo(10)">11. Critical Assets</div>
+  <div class="nav-tab" onclick="goTo(11)">12. Training</div>
+  <div class="nav-tab" onclick="goTo(12)">13. Summary</div>
+</div>
+<div class="main">
+  <div class="print-header"><h2>&#9769; Orthodox Church Security Site Survey</h2><p id="print-church-name"></p><p id="print-date"></p></div>
+  <div class="info-panel"><strong>How to use this survey:</strong>Answer each question based on what is currently in place. Use <strong>?</strong> when the answer is unknown and needs follow-up. Use Notes to add context. Go to Section 13 for the gap report.</div>
+
+  <div class="section active" id="sec-0">
+    <div class="section-title">&#9769; Church Profile</div>
+    <div class="section-desc">Basic information about the parish and its facilities.</div>
+    <div class="info-grid">
+      <div class="form-group"><label>Parish Name</label><input type="text" id="parish-name" placeholder="St. _____ Orthodox Church" oninput="updatePrintHeader()"></div>
+      <div class="form-group"><label>Diocese / Jurisdiction</label><input type="text" id="diocese" placeholder="e.g., Antiochian, OCA, Greek..."></div>
+      <div class="form-group"><label>Address</label><input type="text" id="address" placeholder="Street address"></div>
+      <div class="form-group"><label>City, State, ZIP</label><input type="text" id="city-state" placeholder="City, ST 00000"></div>
+      <div class="form-group"><label>Priest / Pastor Name</label><input type="text" id="priest-name" placeholder="Fr. ___________"></div>
+      <div class="form-group"><label>Survey Completed By</label><input type="text" id="surveyor" placeholder="Name / Title"></div>
+      <div class="form-group"><label>Survey Date</label><input type="date" id="survey-date"></div>
+      <div class="form-group"><label>Approximate Weekly Attendance</label>
+        <select id="attendance"><option value="">Select...</option><option>Under 50</option><option>50-100</option><option>100-200</option><option>200-400</option><option>400+</option></select>
+      </div>
+      <div class="form-group"><label>Number of Regular Sunday Services</label><input type="number" id="services" placeholder="e.g., 1 or 2" min="1"></div>
+      <div class="form-group"><label>Does the parish also operate a school?</label>
+        <select id="has-school"><option value="">Select...</option><option>Yes</option><option>No</option></select>
+      </div>
+      <div class="form-group full"><label>Building Description</label><textarea id="bldg-desc" rows="2" placeholder="e.g., 1960s brick sanctuary, separate education wing, detached priest's house..."></textarea></div>
+      <div class="form-group full"><label>Primary Service Times</label><textarea id="service-times" rows="2" placeholder="e.g., Orthros 8:30am, Divine Liturgy 9:30am Sundays; Great Vespers Saturday 5pm..."></textarea></div>
+      <div class="form-group full"><label>Additional Notes on Facility or Context</label><textarea id="profile-notes" rows="2" placeholder="Neighborhood context, recent incidents, etc."></textarea></div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-1">
+    <div class="section-title">2. Perimeter &amp; Exterior Security</div>
+    <div class="section-desc">The outer ring of physical security.</div>
+    <div class="subsection-header">Lighting</div><div id="q-area-1"></div>
+    <div class="subsection-header">Fencing &amp; Barriers</div><div id="q-area-2"></div>
+    <div class="subsection-header">Parking &amp; Grounds</div><div id="q-area-3"></div>
+  </div>
+  <div class="section" id="sec-2">
+    <div class="section-title">3. Access Control</div>
+    <div class="section-desc">How people enter and move through the building.</div>
+    <div class="subsection-header">Entry Points</div><div id="q-area-4"></div>
+    <div class="subsection-header">Locks &amp; Key Control</div><div id="q-area-5"></div>
+    <div class="subsection-header">After-Hours Security</div><div id="q-area-6"></div>
+  </div>
+  <div class="section" id="sec-3">
+    <div class="section-title">4. Surveillance &amp; Monitoring</div>
+    <div class="section-desc">Camera systems, alarm systems, and monitoring capabilities.</div>
+    <div class="subsection-header">Camera Systems</div><div id="q-area-7"></div>
+    <div class="subsection-header">Alarms &amp; Intrusion Detection</div><div id="q-area-8"></div>
+  </div>
+  <div class="section" id="sec-4">
+    <div class="section-title">5. Security Team &amp; Personnel</div>
+    <div class="section-desc">The people responsible for security.</div>
+    <div id="q-area-9"></div>
+  </div>
+  <div class="section" id="sec-5">
+    <div class="section-title">6. Active Threat / Active Shooter Protocols</div>
+    <div class="section-desc">Policies and capabilities for responding to the highest-severity threats.</div>
+    <div class="subsection-header">Plans &amp; Protocols</div><div id="q-area-10"></div>
+    <div class="subsection-header">Physical Countermeasures</div><div id="q-area-11"></div>
+    <div class="subsection-header">Law Enforcement Coordination</div><div id="q-area-12"></div>
+  </div>
+  <div class="section" id="sec-6">
+    <div class="section-title">7. Fire Safety</div>
+    <div class="section-desc">Detection, suppression, and evacuation. Note: candle and incense use are significant factors in Orthodox churches.</div>
+    <div class="subsection-header">Detection &amp; Suppression</div><div id="q-area-13"></div>
+    <div class="subsection-header">Evacuation</div><div id="q-area-14"></div>
+  </div>
+  <div class="section" id="sec-7">
+    <div class="section-title">8. Medical Emergency Preparedness</div>
+    <div class="section-desc">Capability to respond before EMS arrives.</div>
+    <div id="q-area-15"></div>
+  </div>
+  <div class="section" id="sec-8">
+    <div class="section-title">9. Emergency Communication</div>
+    <div class="section-desc">Systems and plans for alerting and coordinating during an emergency.</div>
+    <div id="q-area-16"></div>
+  </div>
+  <div class="section" id="sec-9">
+    <div class="section-title">10. Children &amp; Vulnerable Persons</div>
+    <div class="section-desc">Protective policies for the most vulnerable members of the congregation.</div>
+    <div class="subsection-header">Child Safety Protocols</div><div id="q-area-17"></div>
+    <div class="subsection-header">Vulnerable Adults</div><div id="q-area-18"></div>
+  </div>
+  <div class="section" id="sec-10">
+    <div class="section-title">11. Critical Asset Protection</div>
+    <div class="section-desc">Safeguarding financial resources, data, sacred objects, and other assets.</div>
+    <div class="subsection-header">Financial Controls</div><div id="q-area-19"></div>
+    <div class="subsection-header">Data &amp; Technology</div><div id="q-area-20"></div>
+    <div class="subsection-header">Sacred Items &amp; Physical Assets</div><div id="q-area-21"></div>
+  </div>
+  <div class="section" id="sec-11">
+    <div class="section-title">12. Training &amp; Preparedness Culture</div>
+    <div class="section-desc">Drills, education, partnerships, and review cycles.</div>
+    <div id="q-area-22"></div>
+  </div>
+  <div class="section" id="sec-12">
+    <div class="section-title">13. Survey Summary &amp; Gap Report</div>
+    <div class="section-desc">"No" = confirmed gaps. "?" = unknowns needing follow-up. Both should go to the parish council.</div>
+    <div class="score-grid">
+      <div class="score-card sc-yes"><div class="sc-num" id="sum-yes">-</div><div class="sc-label">In Place</div></div>
+      <div class="score-card sc-no"><div class="sc-num" id="sum-no">-</div><div class="sc-label">Gaps</div></div>
+      <div class="score-card sc-unknown"><div class="sc-num" id="sum-unknown">-</div><div class="sc-label">Unknown</div></div>
+      <div class="score-card sc-na"><div class="sc-num" id="sum-na">-</div><div class="sc-label">N/A</div></div>
+      <div class="score-card sc-pct"><div class="sc-num" id="sum-pct">-</div><div class="sc-label">Compliance %</div></div>
+    </div>
+    <div id="gap-report"></div>
+    <div style="margin-top:20px;text-align:center;">
+      <button class="btn btn-gold" style="padding:12px 32px;font-size:15px;" onclick="window.print()">&#9769; Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <div class="nav-actions">
+    <button class="btn-nav btn-prev" id="btn-prev" onclick="prevSection()" style="display:none">&#8592; Previous</button>
+    <button class="btn-nav btn-next" id="btn-next" onclick="nextSection()">Next Section &#8594;</button>
+  </div>
+</div>
+<script>
+const areas={
+  1:[{q:"Are all exterior entry doors, including side and rear doors, adequately lit at night?",n:true},{q:"Is the parking lot lit to a level where persons and vehicles can be clearly identified?",n:true},{q:"Are motion-activated lights installed at low-traffic exterior areas (e.g., dumpsters, side passages)?",n:false},{q:"Are light fixtures regularly inspected and non-functioning lights replaced promptly?",n:false}],
+  2:[{q:"Is there any perimeter fencing, bollards, or other vehicle barrier system around the property?",n:true},{q:"Are natural barriers (landscaping, planters, berms) used to guide pedestrian flow and limit vehicle access?",n:false},{q:"Are any fence gates or barriers locked or monitored during off-hours?",n:false}],
+  3:[{q:"Is the parking lot clearly visible from the main entrance or a monitoring point?",n:false},{q:"Are there clearly marked, well-lit pathways from parking areas to building entrances?",n:false},{q:"Is the parking area free of concealment hazards (overgrown shrubs, blind corners, enclosed areas)?",n:true},{q:"Is parking lot security monitored or patrolled during services?",n:true}],
+  4:[{q:"Is there a single, clearly designated primary entrance for use during services?",n:true},{q:"Are secondary/side entrances locked or monitored during services?",n:true},{q:"Is there a greeter or designated person at the main entrance during all services?",n:true},{q:"Is there a visible security or welcome presence at the door that can observe arriving individuals?",n:false},{q:"Are doors to non-public areas (offices, nursery, school) locked and restricted during services?",n:false}],
+  5:[{q:"Are all exterior doors equipped with commercial-grade deadbolt or security locks?",n:true},{q:"Does the church maintain a formal key control policy (log of who holds keys)?",n:true},{q:"Are keys or access codes changed when staff, clergy, or trusted volunteers depart?",n:false},{q:"Are any doors equipped with electronic access control (keypad, key fob, or card reader)?",n:true},{q:"Are door hinges on exterior doors protected (interior-mounted or with hinge bolts)?",n:false}],
+  6:[{q:"Is there a documented procedure for opening and closing the building?",n:true},{q:"Is the building locked and checked by a designated person after each service or event?",n:false},{q:"Is there a security alarm system that activates after hours?",n:true},{q:"Are after-hours intrusion attempts reported and documented?",n:false}],
+  7:[{q:"Is the church equipped with a CCTV or video surveillance system?",n:true},{q:"Do cameras cover all primary exterior entrances and exits?",n:false},{q:"Is there camera coverage of the parking lot?",n:false},{q:"Is there interior camera coverage of high-traffic or high-risk areas (narthex, hallways, nursery)?",n:true},{q:"Is footage recorded and retained for a minimum of 30 days?",n:true},{q:"Is the system monitored in real time during services or events?",n:true},{q:"Are cameras and recording equipment maintained and tested regularly?",n:false}],
+  8:[{q:"Is there a burglar/intrusion alarm system installed?",n:true},{q:"Is the alarm system professionally monitored (24/7 central station)?",n:false},{q:"Are panic or duress buttons installed in key locations (office, altar area)?",n:true},{q:"Is the alarm system tested at least annually?",n:false}],
+  9:[{q:"Does the parish have a dedicated security ministry or security volunteer team?",n:true},{q:"Is there a designated Security Coordinator or team leader?",n:true},{q:"Do security team members receive documented training before being assigned?",n:true},{q:"Are all security volunteers subject to a background check?",n:true},{q:"Is there a security briefing or check-in procedure before each service?",n:true},{q:"Are security team members identifiable (badge, vest, or other identifier)?",n:true},{q:"Is there a plainclothes security presence integrated into the congregation?",n:true},{q:"Does any security team member carry a firearm? (Note state/local laws)",n:true},{q:"If armed security is present, have those individuals received appropriate use-of-force and weapons retention training?",n:true},{q:"Is contracted or off-duty law enforcement security used for major services or events?",n:true},{q:"Does the security team have a written operational policy or standard operating procedures?",n:true}],
+  10:[{q:"Does the church have a written Active Threat / Active Shooter Response Plan?",n:true},{q:"Is the plan reviewed and updated at least annually?",n:false},{q:"Does the plan include Lockdown and Shelter-in-Place procedures?",n:false},{q:"Does the plan address the specific layout of the sanctuary and other rooms?",n:false},{q:"Are clergy and lay leadership familiar with the active threat response plan?",n:false},{q:"Have active threat response drills or tabletop exercises been conducted in the past 12 months?",n:true},{q:"Are congregation members given any guidance on response options (e.g., Run-Hide-Fight, ALICE principles)?",n:true}],
+  11:[{q:"Are interior doors in the sanctuary and classrooms capable of being locked from the inside?",n:true},{q:"Are door barricade devices (e.g., door jammer/security bar) available in key rooms?",n:true},{q:"Are safe rooms or hardened shelter areas identified on the property?",n:true},{q:"Are there multiple evacuation routes from the sanctuary?",n:false},{q:"Has the property been assessed for concealment vs. cover positions?",n:true}],
+  12:[{q:"Has local law enforcement (police or sheriff) been invited to conduct a walkthrough or site survey?",n:true},{q:"Does the church have an established point of contact at the local police department?",n:true},{q:"Are emergency services (police, fire, EMS) aware of the building layout, access points, and hazards?",n:true},{q:"Is the church enrolled in any local law enforcement faith-based outreach or partnership program?",n:true}],
+  13:[{q:"Are smoke detectors installed throughout the building (sanctuary, classrooms, kitchen, offices)?",n:false},{q:"Are smoke detectors tested at least twice per year?",n:false},{q:"Is a carbon monoxide detector installed where appropriate (boiler room, kitchen)?",n:false},{q:"Is a monitored fire alarm system installed?",n:true},{q:"Are portable fire extinguishers accessible throughout the building?",n:false},{q:"Are fire extinguishers inspected annually by a certified professional?",n:false},{q:"Is a sprinkler system installed? (If yes, is it maintained annually?)",n:true},{q:"Given Orthodox candle and incense use, are candle stations and censer areas positioned away from flammables?",n:true},{q:"Is there a written policy for candle use, supervision, and extinguishing at the end of services?",n:true}],
+  14:[{q:"Is there a written fire evacuation plan?",n:false},{q:"Are evacuation routes posted in the sanctuary, classrooms, and other occupied areas?",n:false},{q:"Are emergency exit signs illuminated and functional?",n:false},{q:"Are all exit doors unobstructed and easily opened from the inside without a key?",n:false},{q:"Is an exterior assembly point designated and communicated to the congregation?",n:true},{q:"Has a fire evacuation drill been conducted in the past 12 months?",n:true},{q:"Is there a procedure to account for all persons (including children) after evacuation?",n:true}],
+  15:[{q:"Is an Automated External Defibrillator (AED) available on the premises?",n:true},{q:"Is the AED location clearly marked and known to security/staff?",n:false},{q:"Is the AED inspected and batteries/pads checked per manufacturer schedule?",n:false},{q:"Are there staff or volunteers trained in CPR/AED on site during services?",n:true},{q:"Are first aid kits available and stocked in accessible locations?",n:true},{q:"Is there a written medical emergency response protocol?",n:true},{q:"Is there an identified medical liaison or point of contact (nurse, EMT, or physician in congregation)?",n:true},{q:"Is there a procedure to direct EMS to the patient upon arrival (meet at road, clear path)?",n:false},{q:"Are staff or volunteers trained to recognize signs of cardiac emergency, stroke, or seizure?",n:true}],
+  16:[{q:"Is there a PA or intercom system that can be used to address the entire building?",n:true},{q:"Is there a mass notification system (text alert, app, or email) for reaching the congregation?",n:true},{q:"Is there a documented emergency contact list (clergy, council, security lead, facilities)?",n:false},{q:"Is the emergency contact list current and reviewed at least annually?",n:false},{q:"Do security team members have a means to communicate with each other during services (radio, earpiece, or app)?",n:true},{q:"Is there a code word or discrete alert system to signal an emergency without causing panic?",n:true},{q:"Is there a designated spokesperson for communicating with media or outside parties during an incident?",n:true},{q:"Are important emergency numbers (poison control, mental health crisis line, utility emergencies) posted in key locations?",n:false}],
+  17:[{q:"Is there a formal check-in and check-out system for children in Sunday School or nursery?",n:true},{q:"Are children released only to pre-authorized individuals?",n:true},{q:"Are background checks required for all adults working with children?",n:false},{q:"Is there a minimum two-adult rule (no adult alone with a child) in all children's ministry areas?",n:false},{q:"Are children's ministry rooms equipped with windows or open to observation?",n:true},{q:"Is there a written Safe Church or Child Protection Policy adopted by the parish?",n:true},{q:"Are children's areas physically separated or secured from general congregation access during services?",n:true},{q:"Is there a procedure for reporting suspected abuse (in compliance with diocesan and state requirements)?",n:true}],
+  18:[{q:"Is there a written policy for protecting elderly or disabled parishioners during an emergency?",n:true},{q:"Are individuals with mobility limitations accounted for in evacuation planning?",n:true},{q:"Are there volunteers assigned to assist vulnerable individuals during an evacuation?",n:true}],
+  19:[{q:"Is there a formal cash-handling policy for tithes and collections (dual control, counting by two+ individuals)?",n:true},{q:"Are collection proceeds removed from the premises or secured in a safe the same day?",n:true},{q:"Is there a commercial-grade safe or vault on premises for overnight cash storage if needed?",n:true},{q:"Are financial records and donor data stored securely (limited access)?",n:false},{q:"Does the parish have crime/theft insurance coverage?",n:true}],
+  20:[{q:"Is the parish's Wi-Fi network secured with WPA2/WPA3 and a strong password?",n:false},{q:"Is a guest/public Wi-Fi network kept separate from the administrative network?",n:false},{q:"Are parish computers and devices protected with up-to-date antivirus/security software?",n:false},{q:"Are member records and sensitive data (SSNs, financial giving) stored and protected appropriately?",n:true},{q:"Is there a policy for regular data backup for parish records and financial data?",n:true},{q:"Are staff and volunteers trained on phishing and social engineering awareness?",n:true}],
+  21:[{q:"Are high-value sacred items (icons, relics, liturgical vessels) secured when not in use?",n:true},{q:"Is the altar/Holy of Holies area secured from unauthorized access?",n:true},{q:"Is there a documented inventory of significant parish property and sacred objects?",n:true},{q:"Does insurance coverage include sacred items, art, and liturgical objects?",n:true}],
+  22:[{q:"Has the parish conducted any formal security awareness training for staff or lay leadership in the past 2 years?",n:true},{q:"Is the congregation given any safety orientation (e.g., exit locations, emergency procedures) as part of parish life?",n:true},{q:"Has the parish partnered with local law enforcement for a security assessment or walkthrough?",n:true},{q:"Is there a written, overarching Emergency Action Plan (EAP) that covers all hazard types?",n:true},{q:"Is the EAP reviewed and updated at least annually?",n:false},{q:"Does the parish council receive regular security briefings or updates?",n:true},{q:"Has the parish identified and documented its highest-priority vulnerabilities?",n:true},{q:"Is there a plan to address identified vulnerabilities with a timeline and responsible party?",n:true},{q:"Does the church participate in any faith-based security network or information-sharing program?",n:true}]
+};
+const sectionAreas={1:[1,2,3],2:[4,5,6],3:[7,8],4:[9],5:[10,11,12],6:[13,14],7:[15],8:[16],9:[17,18],10:[19,20,21],11:[22]};
+const sectionNames=["Church Profile","Perimeter & Exterior","Access Control","Surveillance & Monitoring","Security Team","Active Threat Response","Fire Safety","Medical Preparedness","Emergency Communication","Children & Vulnerable Persons","Critical Asset Protection","Training & Culture","Summary & Gap Report"];
+const answers={},notes={};
+let qCounter=1;
+
+function renderQuestions(){
+  for(const[ak,qs]of Object.entries(areas)){
+    const c=document.getElementById('q-area-'+ak);if(!c)continue;
+    answers[ak]=answers[ak]||{};notes[ak]=notes[ak]||{};
+    qs.forEach((qd,idx)=>{
+      const num=qCounter++;const card=document.createElement('div');
+      card.className='q-card';card.id=`qcard-${ak}-${idx}`;card.setAttribute('data-answer','');
+      card.innerHTML=`<div class="q-header"><div class="q-text"><span class="q-num">Q${num}</span>${qd.q}</div><div class="q-controls"><button class="q-btn" id="btn-yes-${ak}-${idx}" onclick="setAnswer(${ak},${idx},'yes')">Yes</button><button class="q-btn" id="btn-no-${ak}-${idx}" onclick="setAnswer(${ak},${idx},'no')">No</button><button class="q-btn" id="btn-unknown-${ak}-${idx}" onclick="setAnswer(${ak},${idx},'unknown')">?</button><button class="q-btn" id="btn-na-${ak}-${idx}" onclick="setAnswer(${ak},${idx},'na')">N/A</button></div></div>${qd.n?`<div class="q-notes" id="notes-wrap-${ak}-${idx}" style="display:none"><label>Notes / Context:</label><textarea placeholder="Add context, partial measures, or follow-up actions..." oninput="saveNote(${ak},${idx},this.value)" id="notes-${ak}-${idx}"></textarea></div>`:''}`;
+      c.appendChild(card);
+    });
+  }
+}
+
+function setAnswer(ak,idx,val){
+  answers[ak]=answers[ak]||{};answers[ak][idx]=val;
+  const card=document.getElementById(`qcard-${ak}-${idx}`);
+  card.className='q-card answered-'+val;card.setAttribute('data-answer',val.toUpperCase());
+  ['yes','no','unknown','na'].forEach(v=>{const b=document.getElementById(`btn-${v}-${ak}-${idx}`);if(b)b.className='q-btn'+(v===val?' sel-'+v:'');});
+  const nw=document.getElementById(`notes-wrap-${ak}-${idx}`);if(nw)nw.style.display='block';
+  updateProgress();saveToStorage();
+}
+
+function saveNote(ak,idx,val){notes[ak]=notes[ak]||{};notes[ak][idx]=val;saveToStorage();}
+
+let currentSection=0;const totalSections=13;
+function goTo(idx){
+  document.querySelectorAll('.section').forEach((s,i)=>s.classList.toggle('active',i===idx));
+  document.querySelectorAll('.nav-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  currentSection=idx;
+  document.getElementById('btn-prev').style.display=idx===0?'none':'inline-block';
+  document.getElementById('btn-next').style.display=idx===totalSections-1?'none':'inline-block';
+  if(idx===totalSections-1)buildSummary();
+  updateProgressBar();window.scrollTo(0,0);
+}
+function nextSection(){if(currentSection<totalSections-1)goTo(currentSection+1);}
+function prevSection(){if(currentSection>0)goTo(currentSection-1);}
+function updateProgressBar(){
+  const pct=Math.round((currentSection/(totalSections-1))*100);
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('progress-label').textContent=`Section ${currentSection+1} of ${totalSections} \u2014 ${sectionNames[currentSection]}`;
+}
+function updateProgress(){
+  document.querySelectorAll('.nav-tab').forEach((t,i)=>{
+    if(i===0||i===12)return;const sa=sectionAreas[i];if(!sa)return;
+    let tot=0,ans=0;sa.forEach(ak=>{tot+=areas[ak].length;for(let j=0;j<areas[ak].length;j++){if(answers[ak]&&answers[ak][j])ans++;}});
+    if(tot>0&&ans===tot&&!t.querySelector('.tab-check'))t.innerHTML+='<span class="tab-check"> \u2713</span>';
+  });
+}
+
+function buildSummary(){
+  let y=0,n=0,na=0,u=0;const gaps={},unkns={};
+  for(const[si,sa]of Object.entries(sectionAreas)){
+    const sn=sectionNames[parseInt(si)];const g=[],uk=[];
+    sa.forEach(ak=>{areas[ak].forEach((qd,idx)=>{
+      const ans=answers[ak]&&answers[ak][idx];const note=notes[ak]&&notes[ak][idx];
+      if(ans==='yes')y++;else if(ans==='no'){n++;g.push({q:qd.q,note});}
+      else if(ans==='na')na++;else if(ans==='unknown'){u++;uk.push({q:qd.q,note});}
+    });});
+    if(g.length)gaps[sn]=g;if(uk.length)unkns[sn]=uk;
+  }
+  const pct=y+n>0?Math.round((y/(y+n))*100):0;
+  document.getElementById('sum-yes').textContent=y;document.getElementById('sum-no').textContent=n;
+  document.getElementById('sum-unknown').textContent=u;document.getElementById('sum-na').textContent=na;
+  document.getElementById('sum-pct').textContent=pct+'%';
+  const rpt=document.getElementById('gap-report');rpt.innerHTML='';
+  if(!Object.keys(gaps).length&&!Object.keys(unkns).length){rpt.innerHTML='<div class="gap-section"><p class="no-gaps">\u2713 No gaps or unknowns identified.</p></div>';return;}
+  if(Object.keys(gaps).length){
+    const h=document.createElement('div');h.style.cssText='font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--red);border-left:3px solid var(--red);padding-left:10px;margin:20px 0 10px;';h.textContent='Confirmed Gaps \u2014 Action Required';rpt.appendChild(h);
+    for(const[sn,gs]of Object.entries(gaps)){const d=document.createElement('div');d.className='gap-section';d.innerHTML=`<h3>\u2629 ${sn} \u2014 ${gs.length} gap${gs.length>1?'s':''}</h3>`;gs.forEach(g=>{const it=document.createElement('div');it.className='gap-item';it.innerHTML=g.q+(g.note?`<div class="gap-note">Note: ${g.note}</div>`:'');d.appendChild(it);});rpt.appendChild(d);}
+  }
+  if(Object.keys(unkns).length){
+    const h=document.createElement('div');h.style.cssText='font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#e67e22;border-left:3px solid #e67e22;padding-left:10px;margin:20px 0 10px;';h.textContent='Unknown \u2014 Follow-Up Required';rpt.appendChild(h);
+    for(const[sn,us]of Object.entries(unkns)){const d=document.createElement('div');d.className='gap-section';d.innerHTML=`<h3>\u2629 ${sn} \u2014 ${us.length} item${us.length>1?'s':''} to verify</h3>`;us.forEach(g=>{const it=document.createElement('div');it.className='gap-item gap-unknown';it.innerHTML=g.q+(g.note?`<div class="gap-note">Note: ${g.note}</div>`:'');d.appendChild(it);});rpt.appendChild(d);}
+  }
+}
+
+function updatePrintHeader(){
+  const nm=document.getElementById('parish-name').value;const dt=document.getElementById('survey-date').value;
+  document.getElementById('print-church-name').textContent=nm||'';
+  document.getElementById('print-date').textContent=dt?'Survey Date: '+dt:'';
+  saveToStorage();
+}
+
+function resetSurvey(){
+  if(!confirm('Reset all answers? This cannot be undone.\n\nThis will also clear auto-saved data in this browser.'))return;
+  for(const ak of Object.keys(answers)){answers[ak]={};notes[ak]={};}
+  document.querySelectorAll('.q-card').forEach(c=>{c.className='q-card';c.setAttribute('data-answer','');});
+  document.querySelectorAll('.q-btn').forEach(b=>b.className='q-btn');
+  document.querySelectorAll('.q-notes').forEach(n=>n.style.display='none');
+  document.querySelectorAll('.q-notes textarea').forEach(t=>t.value='');
+  ['parish-name','diocese','address','city-state','priest-name','surveyor','attendance','services','has-school','bldg-desc','service-times','profile-notes'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('survey-date').value=new Date().toISOString().split('T')[0];
+  localStorage.removeItem(STORAGE_KEY);
+  document.getElementById('save-indicator').textContent='Not saved yet';
+  document.getElementById('save-indicator').classList.remove('saved');
+  goTo(0);showToast('Survey reset.');
+}
+
+const STORAGE_KEY='orthodox_church_security_survey_v1';
+function collectProfile(){const ids=['parish-name','diocese','address','city-state','priest-name','surveyor','survey-date','attendance','services','has-school','bldg-desc','service-times','profile-notes'];const p={};ids.forEach(id=>{const el=document.getElementById(id);if(el)p[id]=el.value;});return p;}
+function restoreProfile(p){if(!p)return;Object.entries(p).forEach(([id,val])=>{const el=document.getElementById(id);if(el)el.value=val;});updatePrintHeader();}
+function saveToStorage(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({version:'1.0',savedAt:new Date().toISOString(),profile:collectProfile(),answers:JSON.parse(JSON.stringify(answers)),notes:JSON.parse(JSON.stringify(notes))}));
+    const ts=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    const ind=document.getElementById('save-indicator');ind.textContent='Auto-saved '+ts;ind.classList.add('saved');
+  }catch(e){}
+}
+function loadFromStorage(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return false;
+    const data=JSON.parse(raw);restoreProfile(data.profile);
+    if(data.answers)Object.entries(data.answers).forEach(([ak,qm])=>{answers[ak]=answers[ak]||{};Object.entries(qm).forEach(([idx,val])=>{answers[ak][idx]=val;applyAnswerToUI(parseInt(ak),parseInt(idx),val);});});
+    if(data.notes)Object.entries(data.notes).forEach(([ak,qm])=>{notes[ak]=notes[ak]||{};Object.entries(qm).forEach(([idx,val])=>{notes[ak][idx]=val;const ta=document.getElementById(`notes-${ak}-${idx}`);const wr=document.getElementById(`notes-wrap-${ak}-${idx}`);if(ta)ta.value=val;if(wr&&val)wr.style.display='block';});});
+    const saved=data.savedAt?new Date(data.savedAt).toLocaleString():'';
+    const ind=document.getElementById('save-indicator');ind.textContent='Restored \u2014 '+saved;ind.classList.add('saved');
+    return true;
+  }catch(e){return false;}
+}
+function applyAnswerToUI(ak,idx,val){
+  const card=document.getElementById(`qcard-${ak}-${idx}`);if(!card)return;
+  card.className='q-card answered-'+val;card.setAttribute('data-answer',val.toUpperCase());
+  ['yes','no','unknown','na'].forEach(v=>{const b=document.getElementById(`btn-${v}-${ak}-${idx}`);if(b)b.className='q-btn'+(v===val?' sel-'+v:'');});
+  const nw=document.getElementById(`notes-wrap-${ak}-${idx}`);if(nw)nw.style.display='block';
+}
+function exportSurvey(){
+  const parish=document.getElementById('parish-name').value||'Survey';
+  const date=document.getElementById('survey-date').value||new Date().toISOString().split('T')[0];
+  const data={version:'1.0',exportedAt:new Date().toISOString(),profile:collectProfile(),answers:JSON.parse(JSON.stringify(answers)),notes:JSON.parse(JSON.stringify(notes))};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download=`${parish.replace(/[^a-z0-9]/gi,'_').replace(/_+/g,'_')}_Security_Survey_${date}.json`;
+  a.click();URL.revokeObjectURL(url);
+  showToast('Exported \u2014 upload this file to Claude for a full report.');
+}
+function importSurvey(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const data=JSON.parse(e.target.result);if(!data.profile&&!data.answers)throw new Error('Invalid');
+      document.querySelectorAll('.q-card').forEach(c=>{c.className='q-card';c.setAttribute('data-answer','');});
+      document.querySelectorAll('.q-btn').forEach(b=>b.className='q-btn');
+      document.querySelectorAll('.q-notes').forEach(n=>n.style.display='none');
+      document.querySelectorAll('.q-notes textarea').forEach(t=>t.value='');
+      for(const ak of Object.keys(answers)){answers[ak]={};notes[ak]={};}
+      restoreProfile(data.profile);
+      if(data.answers)Object.entries(data.answers).forEach(([ak,qm])=>{answers[ak]=answers[ak]||{};Object.entries(qm).forEach(([idx,val])=>{answers[ak][idx]=val;applyAnswerToUI(parseInt(ak),parseInt(idx),val);});});
+      if(data.notes)Object.entries(data.notes).forEach(([ak,qm])=>{notes[ak]=notes[ak]||{};Object.entries(qm).forEach(([idx,val])=>{notes[ak][idx]=val;const ta=document.getElementById(`notes-${ak}-${idx}`);const wr=document.getElementById(`notes-wrap-${ak}-${idx}`);if(ta)ta.value=val;if(wr&&val)wr.style.display='block';});});
+      saveToStorage();updateProgress();goTo(0);showToast('Survey loaded successfully.');
+    }catch(err){alert('Could not load file. Please make sure it is a valid survey export.');}
+    input.value='';
+  };
+  reader.readAsText(file);
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  renderQuestions();
+  const restored=loadFromStorage();
+  if(!restored)document.getElementById('survey-date').value=new Date().toISOString().split('T')[0];
+  updateProgressBar();updateProgress();
+  ['parish-name','diocese','address','city-state','priest-name','surveyor','survey-date','attendance','services','has-school','bldg-desc','service-times','profile-notes'].forEach(id=>{const el=document.getElementById(id);if(el){el.addEventListener('input',saveToStorage);el.addEventListener('change',saveToStorage);}});
+});
+</script>
+</body>
+</html>
